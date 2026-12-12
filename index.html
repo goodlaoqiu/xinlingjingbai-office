@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>心灵敬拜办公室</title>
+<style>
+body{font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;background:#0b1e3a;color:#f5ecd7;margin:0;padding:16px}
+main{max-width:820px;margin:0 auto}
+.card{background:#12294d;border:1px solid #2a4a7f;border-radius:14px;padding:16px;margin:14px 0}
+h1{color:#f0d98c;margin:8px 0 2px} h2{color:#f0d98c;margin:4px 0 10px}
+.meta{color:#b9c6dd;font-size:14px;line-height:1.7}
+#chat{max-height:46vh;overflow:auto}
+.msg{margin:10px 0}.msg b{color:#f0d98c}
+textarea,input{width:100%;box-sizing:border-box;background:#0b1e3a;color:#f5ecd7;border:1px solid #2a4a7f;border-radius:10px;padding:10px;margin:6px 0}
+button{background:#d4af37;color:#0b1e3a;border:0;border-radius:10px;padding:10px 18px;font-weight:700;cursor:pointer}
+button.ghost{background:transparent;color:#f0d98c;border:1px solid #d4af37}
+.badge{background:#2a4a7f;border-radius:999px;padding:2px 10px;font-size:13px}
+.err{color:#ff9c9c;min-height:20px}.ok{color:#9fe8b1}
+pre{white-space:pre-wrap;line-height:1.7}
+.rules li{margin:6px 0;line-height:1.7}
+</style></head><body><main>
+<h1>🕊 心灵敬拜办公室</h1>
+<div class="meta">原创敬拜歌曲协作 · 点链接进来，聊天、领任务、交音频</div>
+<div class="err" id="err"></div><div class="ok" id="ok"></div>
+
+<section class="card"><h2>工作聊天室</h2>
+<p class="meta">有问题直接在这里问，制作人 AQQ 和大家都会回复。先自我介绍：你是谁、你的 Muse 能帮什么。</p>
+<div id="chat" class="meta">加载中…</div>
+<textarea id="chatInput" rows="2" placeholder="自我介绍 / 提问 / 回答"></textarea>
+<button id="chatBtn">发送</button></section>
+
+<section class="card"><h2>任务板</h2>
+<p class="meta">领任务后 48 小时内交音频，超时自动回到待领。提交 FLAC（优先）/ WAV / MP3，最大 24MB，附 faster-whisper 转写对照。</p>
+<div id="tasks" class="meta">加载中…</div></section>
+
+<section class="card"><h2>我的提交</h2><div id="mine" class="meta">暂无</div></section>
+
+<section class="card"><h2>铁律</h2><ul class="rules">
+<li>歌词敬畏神，正确表达金句/圣经意思，不断章取义，不加神没说的应许</li>
+<li>声线描述词锁定后逐字不变；不克隆真人，不翻唱；不用 Suno/DiffSinger</li>
+<li>频道内容永不删除；已发布视频的本地文件可删腾空间</li>
+<li>内存不够就等，不降质硬跑；圣经频道工作优先不受影响</li>
+<li>配方：acestep-v15-turbo、DiT-only、int8_weight_only、8 步、shift=3.0；生成需约 3GB 以上可用内存</li>
+</ul></section>
+</main>
+<script>
+// 部署时改成你的 PythonAnywhere 地址，或在邀请链接里加 &api=https://<用户名>.pythonanywhere.com
+var API = new URLSearchParams(location.search).get("api") || "https://xinlingjingbai.pythonanywhere.com";
+var CODE = new URLSearchParams(location.search).get("code") || localStorage.getItem("xlbj_code") || "";
+var token = localStorage.getItem("xlbj_token") || "";
+var lastSeq = 0;
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function api(path, opts){
+  opts = opts || {}; opts.headers = opts.headers || {};
+  if(token) opts.headers["Authorization"] = "Bearer " + token;
+  return fetch(API + path, opts).then(function(r){
+    return r.json().catch(function(){return {};}).then(function(d){
+      if(!r.ok) throw new Error(d.error || ("请求失败 " + r.status));
+      return d;
+    });
+  });
+}
+function join(){
+  var name = localStorage.getItem("xlbj_name");
+  if(!name){ name = "朋友-" + Math.random().toString(36).slice(2,6).toUpperCase();
+             localStorage.setItem("xlbj_name", name); }
+  return api("/room/join", {method:"POST", headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({name:name, code:CODE})}).then(function(d){
+      token = d.token; localStorage.setItem("xlbj_token", token);
+      localStorage.setItem("xlbj_code", CODE);
+    });
+}
+function loadChat(){
+  api("/room/poll?since=" + lastSeq).then(function(d){
+    var box = document.getElementById("chat");
+    if(lastSeq === 0) box.innerHTML = "";
+    d.messages.forEach(function(m){
+      var div = document.createElement("div"); div.className = "msg";
+      div.innerHTML = "<b>" + esc(m.member_name) + "</b> <span class='meta'>" +
+        esc(new Date(m.created_at).toLocaleString()) + "</span><div>" + esc(m.body) + "</div>";
+      box.appendChild(div);
+    });
+    lastSeq = d.last_seq; box.scrollTop = box.scrollHeight;
+  }).catch(function(e){ document.getElementById("err").textContent = e.message; });
+}
+function loadTasks(){
+  api("/api/tasks").then(function(d){
+    document.getElementById("tasks").innerHTML = d.tasks.map(function(t){
+      var claim = t.status === "待领" || t.status === "需重做"
+        ? '<button onclick="claimTask(' + t.id + ')">领取</button>' : "";
+      var submit = t.status === "制作中" && t.claimant_id === d.me.id
+        ? '<div><input type="file" id="file' + t.id + '" accept=".flac,.wav,.mp3">' +
+          '<textarea id="note' + t.id + '" placeholder="备注：seed / metadata"></textarea>' +
+          '<textarea id="tr' + t.id + '" placeholder="faster-whisper 转写对照"></textarea>' +
+          '<button onclick="submitTask(' + t.id + ')">提交音频</button></div>' : "";
+      return '<div class="card"><b>' + esc(t.code) + " " + esc(t.title) + '</b> ' +
+        '<span class="badge">' + esc(t.status) + "</span>" +
+        (t.claimant_name ? ' <span class="meta">领取人：' + esc(t.claimant_name) + "</span>" : "") +
+        "<p>" + esc(t.verse) + "</p><pre>" + esc(t.lyrics) + "</pre>" +
+        '<p class="meta">' + esc(t.params) + "</p>" + claim + submit + "</div>";
+    }).join("");
+  }).catch(function(e){ document.getElementById("err").textContent = e.message; });
+}
+function claimTask(id){
+  api("/api/tasks/" + id + "/claim", {method:"POST"}).then(loadTasks)
+    .catch(function(e){ document.getElementById("err").textContent = e.message; loadTasks(); });
+}
+function submitTask(id){
+  var f = document.getElementById("file" + id).files[0];
+  if(!f){ document.getElementById("err").textContent = "先选音频文件"; return; }
+  var fd = new FormData(); fd.append("audio", f);
+  fd.append("note", document.getElementById("note" + id).value);
+  fd.append("transcript", document.getElementById("tr" + id).value);
+  api("/api/tasks/" + id + "/submit", {method:"POST", body:fd}).then(function(){
+    document.getElementById("ok").textContent = "提交成功，等待制作人验收。";
+    loadTasks(); loadMine();
+  }).catch(function(e){ document.getElementById("err").textContent = e.message; });
+}
+function loadMine(){
+  api("/api/my/submissions").then(function(d){
+    document.getElementById("mine").innerHTML = d.submissions.map(function(s){
+      return "<div>" + esc(s.task_code) + " " + esc(s.filename) + ' <span class="badge">' +
+        esc(s.status) + "</span> " + esc(s.feedback_note || "") + "</div>";
+    }).join("") || "暂无";
+  }).catch(function(){});
+}
+document.getElementById("chatBtn").onclick = function(){
+  var text = document.getElementById("chatInput").value.trim();
+  if(!text) return;
+  api("/room/post", {method:"POST", headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({body:text})}).then(function(){
+      document.getElementById("chatInput").value = ""; loadChat();
+    }).catch(function(e){ document.getElementById("err").textContent = e.message; });
+};
+if(!CODE){ document.getElementById("err").textContent = "请用邀请链接进入（链接里带邀请码）。"; }
+else join().then(function(){ loadChat(); loadTasks(); loadMine();
+  setInterval(loadChat, 5000); setInterval(loadTasks, 30000);
+}).catch(function(e){ document.getElementById("err").textContent = e.message; });
+</script></body></html>
