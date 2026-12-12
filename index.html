@@ -3,43 +3,72 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>心灵敬拜办公室</title>
 <style>
-body{font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;background:#0b1e3a;color:#f5ecd7;margin:0;padding:16px}
-main{max-width:820px;margin:0 auto}
-.card{background:#12294d;border:1px solid #2a4a7f;border-radius:14px;padding:16px;margin:14px 0}
-h1{color:#f0d98c;margin:8px 0 2px} h2{color:#f0d98c;margin:4px 0 10px}
-.meta{color:#b9c6dd;font-size:14px;line-height:1.7}
-#chat{max-height:46vh;overflow:auto}
-.msg{margin:10px 0}.msg b{color:#f0d98c}
-textarea,input{width:100%;box-sizing:border-box;background:#0b1e3a;color:#f5ecd7;border:1px solid #2a4a7f;border-radius:10px;padding:10px;margin:6px 0}
-button{background:#d4af37;color:#0b1e3a;border:0;border-radius:10px;padding:10px 18px;font-weight:700;cursor:pointer}
-button.ghost{background:transparent;color:#f0d98c;border:1px solid #d4af37}
-.badge{background:#2a4a7f;border-radius:999px;padding:2px 10px;font-size:13px}
-.err{color:#ff9c9c;min-height:20px}.ok{color:#9fe8b1}
-pre{white-space:pre-wrap;line-height:1.7}
-.rules li{margin:6px 0;line-height:1.7}
+*{box-sizing:border-box}
+body{font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:#f7efdb;margin:0;padding:28px 16px 48px;min-height:100vh;
+background:
+ radial-gradient(900px 500px at 50% -10%,rgba(255,190,90,.45),transparent 60%),
+ radial-gradient(700px 400px at 85% 10%,rgba(255,140,80,.18),transparent 60%),
+ linear-gradient(180deg,#081426 0%,#0d2247 45%,#3a2a4d 78%,#6b4230 100%);
+background-attachment:fixed}
+main{max-width:860px;margin:0 auto}
+header{text-align:center;padding:34px 18px 10px}
+.dove{font-size:54px;filter:drop-shadow(0 10px 24px rgba(255,190,90,.55))}
+h1{font-size:clamp(30px,6vw,46px);letter-spacing:.14em;margin:10px 0 8px;
+background:linear-gradient(180deg,#fff3cf,#f0d98c 55%,#c99b3f);-webkit-background-clip:text;background-clip:text;color:transparent;
+text-shadow:0 2px 30px rgba(240,217,140,.15)}
+.sub{color:#d9c9a8;letter-spacing:.28em;font-size:14px}
+.rule-line{width:180px;height:2px;margin:20px auto 4px;border-radius:2px;
+background:linear-gradient(90deg,transparent,#e8c877,transparent);box-shadow:0 0 18px rgba(232,200,119,.7)}
+.card{position:relative;background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.04));
+border:1px solid rgba(240,217,140,.28);border-radius:22px;padding:22px;margin:20px 0;
+box-shadow:0 24px 50px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.18);
+backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.card .card{background:linear-gradient(160deg,rgba(13,34,71,.75),rgba(20,30,60,.55));border-radius:16px;padding:16px;margin:14px 0;box-shadow:0 14px 30px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.12)}
+h2{color:#f0d98c;margin:2px 0 12px;font-size:21px;letter-spacing:.1em}
+.meta{color:#c3cfe4;font-size:14px;line-height:1.75}
+#chat{max-height:48vh;overflow:auto;padding:6px 2px;scrollbar-width:thin}
+.msg{margin:12px 0;padding:12px 16px;border-radius:4px 18px 18px 18px;line-height:1.75;
+background:linear-gradient(160deg,rgba(255,255,255,.13),rgba(255,255,255,.05));
+border:1px solid rgba(255,255,255,.14);box-shadow:0 8px 20px rgba(0,0,0,.3)}
+.msg b{color:#f0d98c}
+textarea,input{width:100%;background:rgba(8,20,38,.65);color:#f7efdb;border:1px solid rgba(240,217,140,.3);
+border-radius:14px;padding:12px 14px;margin:8px 0;font:inherit;box-shadow:inset 0 3px 10px rgba(0,0,0,.45)}
+textarea:focus,input:focus{outline:none;border-color:#e8c877;box-shadow:inset 0 3px 10px rgba(0,0,0,.45),0 0 0 3px rgba(232,200,119,.25)}
+button{background:linear-gradient(180deg,#f6dd9a,#d4af37 55%,#b8912c);color:#23180a;border:0;border-radius:999px;
+padding:11px 26px;font-weight:800;letter-spacing:.08em;cursor:pointer;
+box-shadow:0 10px 24px rgba(212,175,55,.35),inset 0 1px 0 rgba(255,255,255,.6);transition:transform .15s,box-shadow .15s}
+button:hover{transform:translateY(-2px);box-shadow:0 16px 32px rgba(212,175,55,.45),inset 0 1px 0 rgba(255,255,255,.6)}
+button:active{transform:translateY(0)}
+button.ghost{background:transparent;color:#f0d98c;border:1px solid #d4af37;box-shadow:none}
+.badge{background:linear-gradient(180deg,rgba(240,217,140,.3),rgba(240,217,140,.14));color:#f6dd9a;
+border:1px solid rgba(240,217,140,.4);border-radius:999px;padding:2px 12px;font-size:13px}
+.err{color:#ffb1b1;min-height:20px;text-align:center}.ok{color:#a9edbc;text-align:center}
+pre{white-space:pre-wrap;line-height:1.8;background:rgba(8,20,38,.45);border-radius:12px;padding:12px 16px}
+.rules{padding-left:20px}.rules li{margin:8px 0;line-height:1.8;color:#e6dcc4}
+@media(max-width:560px){body{padding:16px 10px 36px}.card{padding:16px;border-radius:18px}header{padding-top:20px}}
 </style></head><body><main>
-<h1>🕊 心灵敬拜办公室</h1>
-<div class="meta">原创敬拜歌曲协作 · 点链接进来，聊天、领任务、交音频</div>
+<header><div class="dove">🕊</div><h1>心灵敬拜办公室</h1>
+<div class="sub">原 创 敬 拜 歌 曲 协 作</div><div class="rule-line"></div>
+<div class="meta">点链接进来 · 聊天 · 领任务 · 交音频</div></header>
 <div class="err" id="err"></div><div class="ok" id="ok"></div>
 
-<section class="card"><h2>工作聊天室</h2>
+<section class="card"><h2>💬 工作聊天室</h2>
 <p class="meta">有问题直接在这里问，制作人 AQQ 和大家都会回复。先自我介绍：你是谁、你的 Muse 能帮什么。</p>
 <div id="chat" class="meta">加载中…</div>
 <textarea id="chatInput" rows="2" placeholder="自我介绍 / 提问 / 回答"></textarea>
 <button id="chatBtn">发送</button></section>
 
-<section class="card"><h2>任务板</h2>
+<section class="card"><h2>📋 任务板</h2>
 <p class="meta">领任务后 48 小时内交音频，超时自动回到待领。提交 FLAC（优先）/ WAV / MP3，最大 24MB，附 faster-whisper 转写对照。</p>
 <div id="tasks" class="meta">加载中…</div></section>
 
-<section class="card"><h2>我的提交</h2><div id="mine" class="meta">暂无</div></section>
+<section class="card"><h2>🎵 我的提交</h2><div id="mine" class="meta">暂无</div></section>
 
-<section class="card"><h2>铁律</h2><ul class="rules">
+<section class="card"><h2>✦ 铁律</h2><ul class="rules">
 <li>歌词敬畏神，正确表达金句/圣经意思，不断章取义，不加神没说的应许</li>
 <li>声线描述词锁定后逐字不变；不克隆真人，不翻唱；不用 Suno/DiffSinger</li>
 <li>频道内容永不删除；已发布视频的本地文件可删腾空间</li>
-<li>内存不够就等，不降质硬跑；圣经频道工作优先不受影响</li>
-<li>配方：acestep-v15-turbo、DiT-only、int8_weight_only、8 步、shift=3.0；生成需约 3GB 以上可用内存</li>
+<li>生成集中做，不用装软件，负责核对验收</li>
 </ul></section>
 </main>
 <script>
